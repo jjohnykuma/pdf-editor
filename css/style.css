@@ -1,0 +1,201 @@
+:root {
+  color-scheme: light dark;
+  --bg: #e9ecef;
+  --surface: #ffffff;
+  --text: #1c2329;
+  --muted: #56616b;
+  --line: #c9d0d6;
+  --accent: #1f5f8b;
+  --accent-text: #ffffff;
+  --accent-soft: #d7e7f2;
+  --danger: #a8281e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171b1f;
+    --surface: #22282e;
+    --text: #e8ecef;
+    --muted: #a3afb9;
+    --line: #3d4750;
+    --accent: #7db8de;
+    --accent-text: #10202c;
+    --accent-soft: #25435a;
+    --danger: #f0968c;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  word-break: keep-all;
+}
+
+button, input { font: inherit; color: inherit; }
+
+button {
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  white-space: nowrap;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+button.primary:hover:not(:disabled) { filter: brightness(1.1); }
+button.danger:not(:disabled) { color: var(--danger); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 10px 20px;
+  background: var(--surface);
+}
+.topbar h1 { margin: 0; font-size: 18px; }
+.topbar-actions { display: flex; gap: 8px; margin-left: auto; }
+.filename { display: flex; align-items: center; gap: 4px; flex: 0 1 320px; min-width: 0; color: var(--muted); }
+.filename input { flex: 1; min-width: 0; }
+
+input[type="text"], input[type="number"] {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 8px 20px;
+  background: var(--surface);
+  border-block: 1px solid var(--line);
+}
+.group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.group.end { margin-left: auto; }
+.count { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+main { flex: 1; display: flex; flex-direction: column; padding: 20px; }
+body.file-over main { outline: 3px dashed var(--accent); outline-offset: -10px; }
+
+.empty { margin: auto; padding: 40px 16px; max-width: 520px; text-align: center; }
+.empty h2 { margin: 0 0 8px; font-size: 24px; text-wrap: balance; }
+.empty p { margin: 0 0 20px; }
+.empty .note { margin: 20px 0 0; color: var(--muted); font-size: 14px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card { position: relative; min-width: 0; }
+.card-main {
+  padding: 10px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+.card-main:hover { border-color: var(--line); }
+.card-main[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.card.dragging { opacity: .4; }
+.card.drop-before::before, .card.drop-after::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.card.drop-before::before { left: -10px; }
+.card.drop-after::after { right: -10px; }
+
+/* 정사각형 틀이라 CSS로 90도 돌려도 썸네일이 넘치지 않는다. */
+.thumb { position: relative; display: grid; place-items: center; aspect-ratio: 1; }
+.thumb canvas { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .3); }
+.thumb-error { color: var(--muted); font-size: 13px; }
+
+.caption { margin-top: 8px; text-align: center; font-size: 13px; }
+.caption b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
+.caption span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+
+.zoom { position: absolute; top: 8px; right: 8px; min-height: 30px; padding: 2px 9px; font-size: 13px; opacity: 0; }
+.card:hover .zoom, .card:focus-within .zoom { opacity: 1; }
+@media (hover: none) { .zoom { opacity: 1; } }
+
+.status {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 3;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border-radius: 4px;
+  background: var(--text);
+  color: var(--bg);
+  white-space: pre-line;
+  pointer-events: none;
+}
+.status:empty { display: none; }
+
+dialog { border: 1px solid var(--line); border-radius: 6px; padding: 24px; background: var(--surface); color: var(--text); }
+dialog::backdrop { background: rgb(0 0 0 / .55); }
+#splitDialog { width: min(440px, calc(100vw - 32px)); }
+#splitDialog h2 { margin: 0 0 16px; font-size: 20px; }
+.option { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.field { display: grid; gap: 4px; margin: 6px 0 18px 24px; color: var(--muted); font-size: 14px; }
+.error { margin: 0 0 12px; color: var(--danger); }
+.error:empty { display: none; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+.preview { width: calc(100vw - 32px); height: calc(100vh - 32px); max-width: none; max-height: none; padding: 0; }
+.preview[open] { display: flex; flex-direction: column; }
+.preview-bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.preview-bar .push { margin-left: auto; }
+.preview-bar span { font-variant-numeric: tabular-nums; }
+.preview-body { flex: 1; min-height: 0; display: grid; place-items: center; overflow: auto; padding: 16px; background: var(--bg); }
+.preview-body canvas { display: block; background: #fff; box-shadow: 0 1px 6px rgb(0 0 0 / .35); }
+
+@media (max-width: 600px) {
+  .topbar, .toolbar { padding-inline: 12px; }
+  .toolbar { position: static; }
+  .group.end { margin-left: 0; }
+  main { padding: 12px; }
+  .filename { order: 3; flex-basis: 100%; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+}
